@@ -1,0 +1,206 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Educational YouTube Exam Insights Dashboard - Backend Infrastructure
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: nodejs18.x
+    Environment:
+      Variables:
+        VIDEO_METRICS_TABLE: !Ref VideoMetricsTable
+        CORRELATIONS_TABLE: !Ref CorrelationsTable
+        INSIGHTS_TABLE: !Ref InsightsTable
+        EXAM_CALENDAR_BUCKET: !Ref ExamCalendarBucket
+        YOUTUBE_API_KEY: '{{resolve:secretsmanager:youtube-api-key:SecretString:key}}'
+
+Resources:
+  # API Gateway
+  ApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+        AllowOrigin: "'*'"
+
+  # DynamoDB Tables
+  VideoMetricsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: VideoMetrics
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: regionSubject
+          AttributeType: S
+        - AttributeName: date
+          AttributeType: S
+      KeySchema:
+        - AttributeName: regionSubject
+          KeyType: HASH
+        - AttributeName: date
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      GlobalSecondaryIndexes:
+        - IndexName: date-index
+          KeySchema:
+            - AttributeName: date
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+
+  CorrelationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Correlations
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: regionSubject
+          AttributeType: S
+        - AttributeName: examId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: regionSubject
+          KeyType: HASH
+        - AttributeName: examId
+          KeyType: RANGE
+
+  InsightsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Insights
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: regionSubject
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: regionSubject
+          KeyType: HASH
+        - AttributeName: createdAt
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  # S3 Buckets
+  ExamCalendarBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'edu-insights-exam-calendars-${AWS::AccountId}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'edu-insights-dashboard-${AWS::AccountId}'
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource: !Sub '${FrontendBucket.Arn}/*'
+
+  # Lambda Functions (placeholders - will be implemented in later tasks)
+  YouTubeDataFetcherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/youtube-fetcher/
+      Handler: index.handler
+      Events:
+        GetYouTubeData:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /api/youtube-data
+            Method: get
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref VideoMetricsTable
+
+  ExamCalendarServiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/exam-calendar/
+      Handler: index.handler
+      Events:
+        GetExamCalendar:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /api/exam-calendar
+            Method: get
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ExamCalendarBucket
+
+  CorrelationAnalyzerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/correlation-analyzer/
+      Handler: index.handler
+      Events:
+        AnalyzeCorrelation:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /api/analyze-correlation
+            Method: post
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorrelationsTable
+
+  InsightsGeneratorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/insights-generator/
+      Handler: index.handler
+      Events:
+        GetInsights:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /api/insights
+            Method: get
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CorrelationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref InsightsTable
+
+Outputs:
+  ApiEndpoint:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ApiGateway}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  
+  FrontendBucketUrl:
+    Description: "Frontend S3 bucket website URL"
+    Value: !GetAtt FrontendBucket.WebsiteURL
+  
+  ExamCalendarBucket:
+    Description: "S3 bucket for exam calendar data"
+    Value: !Ref ExamCalendarBucket

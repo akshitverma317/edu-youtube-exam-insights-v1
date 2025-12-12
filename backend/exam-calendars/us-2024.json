@@ -1,0 +1,66 @@
+{
+  "region": "US",
+  "year": 2024,
+  "exams": [
+    {
+      "id": "sat-march-2024",
+      "name": "SAT March 2024",
+      "region": "US",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-03-09",
+      "registrationDeadline": "2024-02-23",
+      "source": "https://collegeboard.org"
+    },
+    {
+      "id": "sat-may-2024",
+      "name": "SAT May 2024",
+      "region": "US",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-05-04",
+      "registrationDeadline": "2024-04-19",
+      "source": "https://collegeboard.org"
+    },
+    {
+      "id": "sat-june-2024",
+      "name": "SAT June 2024",
+      "region": "US",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-06-01",
+      "registrationDeadline": "2024-05-17",
+      "source": "https://collegeboard.org"
+    },
+    {
+      "id": "act-feb-2024",
+      "name": "ACT February 2024",
+      "region": "US",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-02-10",
+      "registrationDeadline": "2024-01-12",
+      "source": "https://act.org"
+    },
+    {
+      "id": "act-april-2024",
+      "name": "ACT April 2024",
+      "region": "US",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-04-13",
+      "registrationDeadline": "2024-03-08",
+      "source": "https://act.org"
+    },
+    {
+      "id": "act-june-2024",
+      "name": "ACT June 2024",
+      "region": "US",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-06-08",
+      "registrationDeadline": "2024-05-03",
+      "source": "https://act.org"
+    }
+  ]
+}

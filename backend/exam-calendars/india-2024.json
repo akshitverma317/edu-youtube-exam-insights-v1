@@ -1,0 +1,56 @@
+{
+  "region": "India",
+  "year": 2024,
+  "exams": [
+    {
+      "id": "cbse-class-10-2024",
+      "name": "CBSE Class 10 Board Exam 2024",
+      "region": "India",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-02-15",
+      "registrationDeadline": "2024-01-15",
+      "source": "https://cbse.gov.in"
+    },
+    {
+      "id": "cbse-class-12-2024",
+      "name": "CBSE Class 12 Board Exam 2024",
+      "region": "India",
+      "subject": "General",
+      "level": "High School",
+      "date": "2024-02-15",
+      "registrationDeadline": "2024-01-15",
+      "source": "https://cbse.gov.in"
+    },
+    {
+      "id": "jee-main-jan-2024",
+      "name": "JEE Main January 2024",
+      "region": "India",
+      "subject": "Mathematics",
+      "level": "Undergraduate",
+      "date": "2024-01-24",
+      "registrationDeadline": "2023-12-15",
+      "source": "https://jeemain.nta.nic.in"
+    },
+    {
+      "id": "jee-main-apr-2024",
+      "name": "JEE Main April 2024",
+      "region": "India",
+      "subject": "Mathematics",
+      "level": "Undergraduate",
+      "date": "2024-04-04",
+      "registrationDeadline": "2024-03-01",
+      "source": "https://jeemain.nta.nic.in"
+    },
+    {
+      "id": "neet-2024",
+      "name": "NEET 2024",
+      "region": "India",
+      "subject": "Science",
+      "level": "Undergraduate",
+      "date": "2024-05-05",
+      "registrationDeadline": "2024-03-15",
+      "source": "https://neet.nta.nic.in"
+    }
+  ]
+}

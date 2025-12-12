@@ -1,0 +1,11 @@
+{
+  "name": "youtube-exam-insights",
+  "version": "1.0.0",
+  "description": "Educational YouTube Exam Insights Dashboard",
+  "scripts": {
+    "vercel-build": "cd frontend && npm install && npm run build"
+  },
+  "keywords": ["youtube", "education", "analytics", "dashboard"],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,41 @@
+# Exam Calendar JSON Schema
+
+This file describes the structure for exam calendar JSON files.
+
+## Root Object
+
+- `region` (string, required): Geographic region ("India", "US", "UK", etc.)
+- `year` (integer, required): Calendar year (2020-2030)
+- `exams` (array, required): List of exam events
+
+## Exam Event Object
+
+- `id` (string, required): Unique identifier (lowercase, hyphens allowed)
+- `name` (string, required): Display name of the exam
+- `region` (string, required): Geographic region
+- `subject` (string, required): Primary subject ("Mathematics", "Science", "History", "English", "General", etc.)
+- `level` (string, required): Education level ("High School", "Undergraduate", "Graduate", "Professional")
+- `date` (string, required): Exam date in ISO 8601 format (YYYY-MM-DD)
+- `registrationDeadline` (string, optional): Registration deadline in ISO 8601 format
+- `source` (string, required): URL to official exam information
+
+## Example
+
+```json
+{
+  "region": "India",
+  "year": 2024,
+  "exams": [
+    {
+      "id": "jee-main-jan-2024",
+      "name": "JEE Main January 2024",
+      "region": "India",
+      "subject": "Mathematics",
+      "level": "Undergraduate",
+      "date": "2024-01-24",
+      "registrationDeadline": "2023-12-15",
+      "source": "https://jeemain.nta.nic.in"
+    }
+  ]
+}
+```
